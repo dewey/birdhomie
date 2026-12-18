@@ -1,7 +1,8 @@
 """Tests for iNaturalist API integration."""
 
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
 
 
 class TestNormalizeSpeciesName:
@@ -81,8 +82,9 @@ class TestFetchSpeciesFromAPI:
     @patch("birdhomie.utils.time.sleep")  # Disable retry delays
     def test_api_error_raises_after_retries(self, mock_sleep, mock_get):
         """Test that API errors raise after retry exhaustion."""
-        from birdhomie.inaturalist import fetch_species_from_api
         import requests
+
+        from birdhomie.inaturalist import fetch_species_from_api
 
         mock_get.side_effect = requests.RequestException("Connection error")
 
@@ -97,8 +99,9 @@ class TestFetchSpeciesFromAPI:
     @patch("birdhomie.utils.time.sleep")  # Disable retry delays
     def test_api_non_200_status_raises_after_retries(self, mock_sleep, mock_get):
         """Test that non-200 status codes raise after retry exhaustion."""
-        from birdhomie.inaturalist import fetch_species_from_api
         import requests
+
+        from birdhomie.inaturalist import fetch_species_from_api
 
         mock_response = MagicMock()
         mock_response.status_code = 500
@@ -118,8 +121,8 @@ class TestGetOrCreateTaxon:
 
     def test_existing_taxon_found(self, client):
         """Test that existing taxon is returned from database."""
-        from birdhomie.inaturalist import get_or_create_taxon
         from birdhomie import database as db
+        from birdhomie.inaturalist import get_or_create_taxon
 
         # First check if Turdus merula exists in test DB
         with db.get_connection() as conn:
@@ -140,8 +143,8 @@ class TestGetOrCreateTaxon:
     @patch("birdhomie.inaturalist.RATE_LIMIT_DELAY", 0)
     def test_creates_new_taxon(self, mock_fetch, mock_download, client_empty_db):
         """Test creating a new taxon from API."""
-        from birdhomie.inaturalist import get_or_create_taxon
         from birdhomie import database as db
+        from birdhomie.inaturalist import get_or_create_taxon
 
         # Mock API response - must return a proper dict, not MagicMock
         mock_fetch.return_value = {
@@ -242,8 +245,8 @@ class TestIntegrationWithRealData:
 
     def test_get_or_create_returns_existing(self, client):
         """Test get_or_create_taxon returns existing taxon without API call."""
-        from birdhomie.inaturalist import get_or_create_taxon
         from birdhomie import database as db
+        from birdhomie.inaturalist import get_or_create_taxon
 
         # Get a taxon that exists
         with db.get_connection() as conn:

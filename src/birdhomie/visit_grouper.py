@@ -1,7 +1,6 @@
 """Groups detections into visits by species."""
 
 import logging
-from typing import List, Dict
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +16,7 @@ class VisitGrouper:
         """
         self.min_species_confidence = min_species_confidence
 
-    def group_detections(self, detections: List[Dict]) -> Dict[str, List[Dict]]:
+    def group_detections(self, detections: list[dict]) -> dict[str, list[dict]]:
         """Group detections by species.
 
         Args:
@@ -64,7 +63,7 @@ class VisitGrouper:
             return {}
 
         # Group by species
-        species_groups: Dict[str, List[Dict]] = {}
+        species_groups: dict[str, list[dict]] = {}
         for det in high_conf:
             species = det.get("species_name")
             if not species:
@@ -83,7 +82,7 @@ class VisitGrouper:
 
         return species_groups
 
-    def get_visit_summary(self, species_detections: List[Dict]) -> Dict:
+    def get_visit_summary(self, species_detections: list[dict]) -> dict:
         """Get summary statistics for a visit.
 
         Args:

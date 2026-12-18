@@ -1,6 +1,5 @@
 """Face bbox annotation using heuristic approach."""
 
-from typing import Tuple
 import logging
 
 logger = logging.getLogger(__name__)
@@ -8,7 +7,7 @@ logger = logging.getLogger(__name__)
 
 def calculate_face_bbox(
     bbox_x1: int, bbox_y1: int, bbox_x2: int, bbox_y2: int
-) -> Tuple[int, int, int, int]:
+) -> tuple[int, int, int, int]:
     """
     Calculate face bounding box using heuristic approach.
 

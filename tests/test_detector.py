@@ -1,7 +1,9 @@
 """Tests for bird detection module."""
 
-import numpy as np
 from unittest.mock import MagicMock, patch
+
+import numpy as np
+
 from birdhomie.detector import BirdDetector
 
 

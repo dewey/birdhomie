@@ -1,11 +1,12 @@
 """Shared pytest fixtures for birdhomie tests."""
 
 import os
-import sys
-import pytest
-import tempfile
 import shutil
+import sys
+import tempfile
 from pathlib import Path
+
+import pytest
 
 # Add the src directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -17,9 +18,9 @@ for _var in ("UFP_ADDRESS", "UFP_USERNAME", "UFP_PASSWORD", "UFP_CAMERA_ID"):
 # Keep the import-time database path away from the real data directory.
 os.environ["BIRDHOMIE_DB_DIR"] = tempfile.mkdtemp(prefix="birdhomie-test-")
 
-from birdhomie.app import app  # noqa: E402
-from birdhomie import database as db  # noqa: E402
-from birdhomie.constants import DATA_DIR  # noqa: E402
+from birdhomie import database as db
+from birdhomie.app import app
+from birdhomie.constants import DATA_DIR
 
 
 @pytest.fixture
@@ -49,9 +50,8 @@ def client():
         # Bring a copied database up to date, or create the schema if none
         db.init_database()
 
-        with app.test_client() as test_client:
-            with app.app_context():
-                yield test_client
+        with app.test_client() as test_client, app.app_context():
+            yield test_client
 
         # Restore original
         db.get_db_path = original_get_db_path
@@ -76,8 +76,7 @@ def client_empty_db():
         # Initialize fresh database
         db.init_database()
 
-        with app.test_client() as test_client:
-            with app.app_context():
-                yield test_client
+        with app.test_client() as test_client, app.app_context():
+            yield test_client
 
         db.get_db_path = original_get_db_path

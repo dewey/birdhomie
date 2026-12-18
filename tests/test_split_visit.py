@@ -1,7 +1,8 @@
 """Tests for the split visit feature."""
 
-import pytest
 import json
+
+import pytest
 
 
 class TestSplitVisitPreview:

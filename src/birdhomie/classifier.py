@@ -2,10 +2,11 @@
 
 import logging
 from pathlib import Path
-from typing import Tuple, List
+
+import open_clip
 import torch
 from PIL import Image
-import open_clip
+
 from .constants import BIOCLIP_MODEL_NAME
 
 logger = logging.getLogger(__name__)
@@ -49,7 +50,7 @@ DEFAULT_SPECIES_LIST = [
 class BirdSpeciesClassifier:
     """Bird species classifier using BioCLIP 2 zero-shot classification."""
 
-    def __init__(self, species_list: List[str] = None):
+    def __init__(self, species_list: list[str] | None = None):
         """Initialize the BioCLIP classifier.
 
         Args:
@@ -74,7 +75,7 @@ class BirdSpeciesClassifier:
             },
         )
 
-    def _encode_species(self, species_list: List[str]) -> torch.Tensor:
+    def _encode_species(self, species_list: list[str]) -> torch.Tensor:
         """Pre-encode species names for efficient classification.
 
         Args:
@@ -89,7 +90,7 @@ class BirdSpeciesClassifier:
             text_features = text_features / text_features.norm(dim=-1, keepdim=True)
         return text_features
 
-    def classify(self, image_path: Path) -> Tuple[str, float]:
+    def classify(self, image_path: Path) -> tuple[str, float]:
         """Classify a bird image and return species name and confidence.
 
         Args:
@@ -127,7 +128,7 @@ class BirdSpeciesClassifier:
             )
             return "unknown", 0.0
 
-    def classify_from_array(self, image: Image.Image) -> Tuple[str, float]:
+    def classify_from_array(self, image: Image.Image) -> tuple[str, float]:
         """Classify a bird image from PIL Image.
 
         Args:

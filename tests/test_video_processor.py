@@ -1,10 +1,12 @@
 """Tests for video processing components."""
 
-import pytest
-import numpy as np
-from unittest.mock import MagicMock, patch
 from pathlib import Path
-from birdhomie.video_processor import VideoFrameExtractor, VideoAnnotator
+from unittest.mock import MagicMock, patch
+
+import numpy as np
+import pytest
+
+from birdhomie.video_processor import VideoAnnotator, VideoFrameExtractor
 
 
 class TestVideoFrameExtractor:

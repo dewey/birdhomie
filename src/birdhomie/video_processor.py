@@ -2,8 +2,9 @@
 
 import logging
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator, Tuple
+
 import cv2
 import numpy as np
 
@@ -43,7 +44,7 @@ class VideoFrameExtractor:
         cap.release()
         return info
 
-    def extract_frames(self, video_path: Path) -> Iterator[Tuple[int, np.ndarray]]:
+    def extract_frames(self, video_path: Path) -> Iterator[tuple[int, np.ndarray]]:
         """Extract frames from video.
 
         Args:
@@ -76,7 +77,6 @@ class VideoAnnotator:
 
     def __init__(self):
         """Initialize the video annotator."""
-        pass
 
     def create_annotated_video(
         self,

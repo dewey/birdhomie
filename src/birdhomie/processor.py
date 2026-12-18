@@ -1,24 +1,25 @@
 """File processor for bird detection and classification."""
 
-import logging
 import hashlib
+import logging
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import List, Dict
+
 import cv2
 from PIL import Image
+
+from . import database as db
+from .classifier import BirdSpeciesClassifier
 from .config import Config
 from .constants import OUTPUT_DIR
 from .detector import BirdDetector
-from .classifier import BirdSpeciesClassifier
 from .inaturalist import get_or_create_taxon
-from .wikipedia import fetch_and_store_wikipedia_pages
-from .video_processor import VideoFrameExtractor, VideoAnnotator
-from .visit_grouper import VisitGrouper
+from .model_cache import get_classifier, get_detector
 from .repositories import FileRepository, VisitRepository
-from . import database as db
 from .utils import track_timing
-from .model_cache import get_detector, get_classifier
+from .video_processor import VideoAnnotator, VideoFrameExtractor
+from .visit_grouper import VisitGrouper
+from .wikipedia import fetch_and_store_wikipedia_pages
 
 logger = logging.getLogger(__name__)
 
@@ -272,7 +273,7 @@ class FileProcessor:
 
         return duration
 
-    def _create_visits_from_detections(self, file_id: int, detections: List[Dict]):
+    def _create_visits_from_detections(self, file_id: int, detections: list[dict]):
         """Group detections into visits by species.
 
         Args:

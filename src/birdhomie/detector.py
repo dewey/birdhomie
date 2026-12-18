@@ -1,10 +1,11 @@
 """YOLO bird detection module."""
 
 import logging
-from typing import List, Tuple
+
 import numpy as np
 from ultralytics import YOLO
-from .constants import YOLO_MODEL_PATH, BIRD_CLASS_ID, MODELS_DIR
+
+from .constants import BIRD_CLASS_ID, MODELS_DIR, YOLO_MODEL_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +13,9 @@ logger = logging.getLogger(__name__)
 class BirdDetector:
     """YOLO-based bird detector."""
 
-    def __init__(self, model_path: str = None, confidence_threshold: float = 0.80):
+    def __init__(
+        self, model_path: str | None = None, confidence_threshold: float = 0.80
+    ):
         """Initialize the bird detector.
 
         Args:
@@ -41,7 +44,7 @@ class BirdDetector:
             self.model = YOLO(self.model_path)
             logger.info("yolo_model_loaded", extra={"model_path": self.model_path})
 
-    def detect_birds(self, image: np.ndarray) -> List[dict]:
+    def detect_birds(self, image: np.ndarray) -> list[dict]:
         """Detect birds in an image.
 
         Args:
@@ -84,8 +87,8 @@ class BirdDetector:
 
     def is_edge_detection(
         self,
-        bbox: Tuple[int, int, int, int],
-        image_shape: Tuple[int, int],
+        bbox: tuple[int, int, int, int],
+        image_shape: tuple[int, int],
         margin: int = 20,
     ) -> bool:
         """Check if bounding box touches image edges.

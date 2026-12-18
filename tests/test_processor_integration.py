@@ -1,11 +1,13 @@
 """Integration tests for FileProcessor."""
 
-import pytest
-from unittest.mock import MagicMock, patch
-from pathlib import Path
 from datetime import datetime
-from birdhomie.processor import FileProcessor
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import pytest
+
 from birdhomie.config import Config
+from birdhomie.processor import FileProcessor
 
 
 class TestFileProcessorIntegration:
@@ -92,9 +94,11 @@ class TestFileProcessorIntegration:
         test_file = Path(__file__)  # Use this test file itself
 
         # Mock get_or_create_taxon to return the taxon we created
-        with patch("birdhomie.processor.get_or_create_taxon", return_value=12345):
-            with patch("birdhomie.processor.fetch_and_store_wikipedia_pages"):
-                result = processor.process_file(test_file)
+        with (
+            patch("birdhomie.processor.get_or_create_taxon", return_value=12345),
+            patch("birdhomie.processor.fetch_and_store_wikipedia_pages"),
+        ):
+            result = processor.process_file(test_file)
 
         # Verify processing succeeded
         assert result is True
@@ -129,8 +133,9 @@ class TestFileProcessorIntegration:
 
     def test_file_already_processed(self, mock_config, client_empty_db):
         """Test that already-processed files are skipped."""
-        from birdhomie.repositories import FileRepository
         import hashlib
+
+        from birdhomie.repositories import FileRepository
 
         repo = FileRepository()
 
@@ -237,9 +242,11 @@ class TestFileProcessorIntegration:
 
         test_file = Path(__file__)
 
-        with patch("birdhomie.processor.get_or_create_taxon", return_value=12345):
-            with patch("birdhomie.processor.fetch_and_store_wikipedia_pages"):
-                result = processor.process_file(test_file)
+        with (
+            patch("birdhomie.processor.get_or_create_taxon", return_value=12345),
+            patch("birdhomie.processor.fetch_and_store_wikipedia_pages"),
+        ):
+            result = processor.process_file(test_file)
 
         assert result is True
 

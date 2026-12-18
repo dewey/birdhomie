@@ -1,12 +1,13 @@
 """Database layer with migrations and connection management."""
 
-import sqlite3
 import hashlib
 import logging
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from contextlib import contextmanager
-from typing import Iterator
+
 from .constants import DB_PATH, MIGRATIONS_DIR
 
 logger = logging.getLogger(__name__)
@@ -52,7 +53,7 @@ def get_connection() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def run_migrations(db_path: str = None, migrations_dir: str = None):
+def run_migrations(db_path: str | None = None, migrations_dir: str | None = None):
     """Apply any pending migrations in order with transaction safety."""
     if db_path is None:
         db_path = str(get_db_path())

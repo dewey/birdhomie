@@ -1,11 +1,11 @@
 """Utility functions for retry logic, circuit breaker, and task locking."""
 
-import time
 import logging
-import socket
 import os
-from functools import wraps
+import socket
+import time
 from contextlib import contextmanager
+from functools import wraps
 
 logger = logging.getLogger(__name__)
 

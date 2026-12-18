@@ -1,7 +1,7 @@
 """Gunicorn configuration for production deployment."""
 
-import os
 import logging
+import os
 
 # Server socket
 bind = f"0.0.0.0:{os.getenv('PORT', '5000')}"
@@ -45,11 +45,11 @@ def when_ready(server):
     logger = logging.getLogger("gunicorn.error")
 
     # Import here to avoid loading the full app in master
+    from birdhomie import configure_pytorch
+    from birdhomie import database as db
     from birdhomie.app import setup_logging
     from birdhomie.config import Config
     from birdhomie.scheduler import start_scheduler
-    from birdhomie import database as db
-    from birdhomie import configure_pytorch
 
     setup_logging()
     logger.info("Initializing birdhomie in gunicorn master process")
@@ -72,7 +72,6 @@ def when_ready(server):
 
 def on_exit(server):
     """Called just before exiting gunicorn."""
-    global _scheduler
     logger = logging.getLogger("gunicorn.error")
 
     if _scheduler and _scheduler.running:

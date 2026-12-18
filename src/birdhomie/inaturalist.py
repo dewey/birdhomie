@@ -2,8 +2,9 @@
 
 import logging
 import time
+
 import requests
-from typing import Optional, Dict
+
 from . import database as db
 from .constants import SPECIES_IMAGES_DIR
 from .utils import retry_on_failure
@@ -82,7 +83,7 @@ def normalize_species_name(name: str) -> str:
     return " ".join([parts[0].capitalize()] + [p.lower() for p in parts[1:]])
 
 
-def parse_inaturalist_url(url: str) -> Optional[int]:
+def parse_inaturalist_url(url: str) -> int | None:
     """Extract taxon_id from iNaturalist URL.
 
     Example: https://www.inaturalist.org/taxa/13094 -> 13094
@@ -96,7 +97,7 @@ def parse_inaturalist_url(url: str) -> Optional[int]:
 
 
 @retry_on_failure(max_attempts=3, delay=1.0)
-def fetch_species_by_taxon_id(taxon_id: int) -> Optional[Dict]:
+def fetch_species_by_taxon_id(taxon_id: int) -> dict | None:
     """Fetch species information by taxon_id from iNaturalist API.
 
     Returns dict with taxon_id, scientific_name, common_name_en, common_name_de, wikipedia_url, image data
@@ -159,7 +160,7 @@ def fetch_species_by_taxon_id(taxon_id: int) -> Optional[Dict]:
 
 
 @retry_on_failure(max_attempts=3, delay=1.0)
-def fetch_species_from_api(scientific_name: str) -> Optional[Dict]:
+def fetch_species_from_api(scientific_name: str) -> dict | None:
     """Fetch species information from iNaturalist API.
 
     Returns dict with taxon_id, common_name_en, common_name_de, wikipedia_url, image data
@@ -225,7 +226,7 @@ def fetch_species_from_api(scientific_name: str) -> Optional[Dict]:
         raise
 
 
-def download_species_image(image_url: str, taxon_id: int) -> Optional[str]:
+def download_species_image(image_url: str, taxon_id: int) -> str | None:
     """Download species image to local storage.
 
     Args:
@@ -273,7 +274,7 @@ def download_species_image(image_url: str, taxon_id: int) -> Optional[str]:
         return None
 
 
-def _save_taxon_data(api_data: Dict) -> int:
+def _save_taxon_data(api_data: dict) -> int:
     """Save taxon data from API response to database.
 
     Handles inserting/updating the taxon record, external identifiers, and images.
@@ -334,7 +335,7 @@ def _save_taxon_data(api_data: Dict) -> int:
     return taxon_id
 
 
-def get_or_create_taxon(scientific_name: str) -> Optional[int]:
+def get_or_create_taxon(scientific_name: str) -> int | None:
     """Get or create iNaturalist taxon record.
 
     Args:
@@ -379,7 +380,7 @@ def get_or_create_taxon(scientific_name: str) -> Optional[int]:
         return None
 
 
-def get_or_create_taxon_by_id(taxon_id: int) -> Optional[int]:
+def get_or_create_taxon_by_id(taxon_id: int) -> int | None:
     """Get or create iNaturalist taxon record by taxon_id.
 
     Args:

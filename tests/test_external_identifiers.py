@@ -1,17 +1,18 @@
 """Tests for external identifiers feature."""
 
-import pytest
-import sys
 import os
+import sys
+
+import pytest
 
 # Add the src directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from birdhomie.app import (
     build_external_url,
+    get_source_description,
     get_source_icon,
     get_source_label,
-    get_source_description,
     parse_external_identifier,
 )
 

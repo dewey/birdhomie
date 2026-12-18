@@ -1,11 +1,12 @@
 """Wikipedia and Wikidata API client for fetching species descriptions."""
 
 import logging
-import time
 import re
-import requests
+import time
 from urllib.parse import unquote
-from typing import Optional, Dict
+
+import requests
+
 from . import database as db
 from .utils import retry_on_failure
 
@@ -15,7 +16,7 @@ REQUEST_TIMEOUT = 10
 RATE_LIMIT_DELAY = 0.5
 
 
-def extract_title_from_url(wikipedia_url: str) -> Optional[str]:
+def extract_title_from_url(wikipedia_url: str) -> str | None:
     """Extract the article title from a Wikipedia URL.
 
     Example: https://en.wikipedia.org/wiki/Great_tit -> Great_tit
@@ -41,7 +42,7 @@ def get_wikipedia_language(wikipedia_url: str) -> str:
 
 
 @retry_on_failure(max_attempts=3, delay=1.0)
-def fetch_wikidata_qid(wikipedia_url: str) -> Optional[str]:
+def fetch_wikidata_qid(wikipedia_url: str) -> str | None:
     """Fetch Wikidata QID from Wikipedia article URL.
 
     Args:
@@ -91,7 +92,7 @@ def fetch_wikidata_qid(wikipedia_url: str) -> Optional[str]:
 
 
 @retry_on_failure(max_attempts=3, delay=1.0)
-def fetch_wikipedia_page_by_qid(wikidata_qid: str, language: str) -> Optional[Dict]:
+def fetch_wikipedia_page_by_qid(wikidata_qid: str, language: str) -> dict | None:
     """Fetch Wikipedia page information by Wikidata QID and language.
 
     Args:

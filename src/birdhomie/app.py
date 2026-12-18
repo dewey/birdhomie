@@ -5,25 +5,27 @@ import shutil
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
+
 from flask import (
     Flask,
-    render_template,
-    g,
-    request,
-    send_from_directory,
-    redirect,
-    url_for,
-    flash,
-    jsonify,
-    send_file,
     Response,
+    flash,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    send_from_directory,
+    url_for,
 )
 from flask_babel import Babel, _
 from markupsafe import Markup
 from PIL import Image
-from .config import Config
-from .constants import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, DATA_DIR
+
 from . import database as db
+from .config import Config
+from .constants import DATA_DIR, DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES
 
 
 # Setup logging
@@ -253,7 +255,9 @@ def data_path_filter(path):
     return path.lstrip("/")
 
 
-def build_external_url(source: str, identifier: str, language_code: str = None) -> str:
+def build_external_url(
+    source: str, identifier: str, language_code: str | None = None
+) -> str:
     """Build full URL from source and identifier."""
     if source == "wikipedia":
         return identifier  # Already full URL
@@ -277,7 +281,7 @@ def get_source_icon(source: str) -> str:
     return icons.get(source, "bi-link-45deg")
 
 
-def get_source_label(source: str, language_code: str = None) -> str:
+def get_source_label(source: str, language_code: str | None = None) -> str:
     """Get localized display label with language code for multi-language resources."""
     labels = {
         "inaturalist": _("iNaturalist"),
@@ -998,7 +1002,7 @@ def visit_detail(visit_id):
 @app.route("/visits/<int:visit_id>/correct", methods=["POST"])
 def correct_visit_species(visit_id):
     """Correct species identification for a visit."""
-    from .inaturalist import parse_inaturalist_url, get_or_create_taxon_by_id
+    from .inaturalist import get_or_create_taxon_by_id, parse_inaturalist_url
 
     new_taxon_id = request.form.get("taxon_id", type=int)
     inaturalist_url = request.form.get("inaturalist_url", "").strip()
@@ -1822,8 +1826,9 @@ def reprocess_file(file_id):
     )
 
     # Trigger file processor immediately in background
-    from .scheduler import process_files_task
     import threading
+
+    from .scheduler import process_files_task
 
     def run_reprocess():
         try:
@@ -1988,7 +1993,8 @@ def tasks_api():
 @app.route("/metrics")
 def prometheus_metrics():
     """Prometheus metrics endpoint for scraping."""
-    from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+    from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+
     from . import metrics as m
 
     m.update_gauges()
@@ -1998,13 +2004,14 @@ def prometheus_metrics():
 @app.route("/tasks/trigger/<task_type>", methods=["POST"])
 def trigger_task(task_type):
     """Manually trigger a background task."""
+    import threading
+
     from .scheduler import (
-        process_files_task,
         download_unifi_task,
         face_annotation_task,
+        process_files_task,
         regenerate_thumbnails_task,
     )
-    import threading
 
     def run_task():
         try:
@@ -2370,8 +2377,8 @@ def set_language():
 
 def main():
     """Main entry point for the application."""
-    from .scheduler import start_scheduler
     from . import configure_pytorch
+    from .scheduler import start_scheduler
 
     logger.info("starting_birdhomie_app")
 

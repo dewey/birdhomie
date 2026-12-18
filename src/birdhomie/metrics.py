@@ -2,7 +2,8 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from prometheus_client import Counter, Histogram, Gauge, Info
+
+from prometheus_client import Counter, Gauge, Histogram, Info
 
 from . import database as db
 

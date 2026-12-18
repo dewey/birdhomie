@@ -5,16 +5,16 @@ across requests within a worker process, avoiding expensive reloading.
 """
 
 import logging
-from typing import Optional
-from .detector import BirdDetector
+
 from .classifier import BirdSpeciesClassifier
 from .config import Config
+from .detector import BirdDetector
 
 logger = logging.getLogger(__name__)
 
 # Global model instances (one per worker process)
-_detector_instance: Optional[BirdDetector] = None
-_classifier_instance: Optional[BirdSpeciesClassifier] = None
+_detector_instance: BirdDetector | None = None
+_classifier_instance: BirdSpeciesClassifier | None = None
 
 
 def get_detector(config: Config = None) -> BirdDetector:

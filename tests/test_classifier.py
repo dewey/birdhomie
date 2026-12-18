@@ -1,9 +1,11 @@
 """Tests for bird species classification module."""
 
-from PIL import Image
-from unittest.mock import MagicMock, patch
 from pathlib import Path
-from birdhomie.classifier import BirdSpeciesClassifier, DEFAULT_SPECIES_LIST
+from unittest.mock import MagicMock, patch
+
+from PIL import Image
+
+from birdhomie.classifier import DEFAULT_SPECIES_LIST, BirdSpeciesClassifier
 
 
 class TestBirdSpeciesClassifier:

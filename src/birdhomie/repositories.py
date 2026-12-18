@@ -3,9 +3,9 @@
 import logging
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, List, Dict
+
 from . import database as db
-from .constants import YOLO_MODEL_PATH, BIOCLIP_MODEL_NAME
+from .constants import BIOCLIP_MODEL_NAME, YOLO_MODEL_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 class FileRepository:
     """Repository for file-related database operations."""
 
-    def get_by_hash(self, file_hash: str) -> Optional[Dict]:
+    def get_by_hash(self, file_hash: str) -> dict | None:
         """Get file record by hash.
 
         Args:
@@ -52,7 +52,7 @@ class FileRepository:
             return cursor.lastrowid
 
     def update_status(
-        self, file_id: int, status: str, error_message: Optional[str] = None
+        self, file_id: int, status: str, error_message: str | None = None
     ):
         """Update file status.
 
@@ -127,7 +127,7 @@ class FileRepository:
         """
         self.update_status(file_id, "failed", error_message)
 
-    def get_pending_files(self) -> List[Dict]:
+    def get_pending_files(self) -> list[dict]:
         """Get all pending files.
 
         Returns:
@@ -159,7 +159,7 @@ class FileRepository:
                 (file_id,),
             )
 
-    def get_old_successful_files(self, retention_days: int) -> List[Dict]:
+    def get_old_successful_files(self, retention_days: int) -> list[dict]:
         """Get successfully processed files older than retention period whose input hasn't been deleted yet.
 
         Args:
@@ -184,7 +184,7 @@ class FileRepository:
 class VisitRepository:
     """Repository for visit-related database operations."""
 
-    def get_by_file_and_taxon(self, file_id: int, taxon_id: int) -> Optional[Dict]:
+    def get_by_file_and_taxon(self, file_id: int, taxon_id: int) -> dict | None:
         """Get visit by file and taxon.
 
         Args:
@@ -279,7 +279,7 @@ class VisitRepository:
         with db.get_connection() as conn:
             conn.execute("DELETE FROM detections WHERE visit_id = ?", (visit_id,))
 
-    def add_detection(self, visit_id: int, detection: Dict) -> int:
+    def add_detection(self, visit_id: int, detection: dict) -> int:
         """Add a detection to a visit.
 
         Args:

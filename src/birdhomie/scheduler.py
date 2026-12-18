@@ -5,15 +5,17 @@ import shutil
 import signal
 import sys
 from pathlib import Path
-from apscheduler.schedulers.background import BackgroundScheduler
+
 from apscheduler.executors.pool import ThreadPoolExecutor
+from apscheduler.schedulers.background import BackgroundScheduler
+
+from . import database as db
 from .config import Config
 from .constants import OUTPUT_DIR
-from .utils import task_lock
 from .processor import process_files_sync
-from .unifi import download_unifi_events_sync
 from .repositories import FileRepository
-from . import database as db
+from .unifi import download_unifi_events_sync
+from .utils import task_lock
 
 logger = logging.getLogger(__name__)
 
@@ -196,8 +198,8 @@ def cleanup_stale_tasks():
 
     This handles cases where the application was restarted while tasks were running.
     """
-    import socket
     import os
+    import socket
 
     current_hostname = socket.gethostname()
     current_pid = os.getpid()
