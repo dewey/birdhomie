@@ -10,9 +10,16 @@ from pathlib import Path
 # Add the src directory to the path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from birdhomie.app import app
-from birdhomie import database as db
-from birdhomie.constants import DATA_DIR
+# The app validates these at import time; tests never talk to a real NVR.
+for _var in ("UFP_ADDRESS", "UFP_USERNAME", "UFP_PASSWORD", "UFP_CAMERA_ID"):
+    os.environ.setdefault(_var, "test")
+
+# Keep the import-time database path away from the real data directory.
+os.environ["BIRDHOMIE_DB_DIR"] = tempfile.mkdtemp(prefix="birdhomie-test-")
+
+from birdhomie.app import app  # noqa: E402
+from birdhomie import database as db  # noqa: E402
+from birdhomie.constants import DATA_DIR  # noqa: E402
 
 
 @pytest.fixture
@@ -38,6 +45,9 @@ def client():
         # Patch database path for tests
         original_get_db_path = db.get_db_path
         db.get_db_path = lambda: test_db_path
+
+        # Bring a copied database up to date, or create the schema if none
+        db.init_database()
 
         with app.test_client() as test_client:
             with app.app_context():
