@@ -5,12 +5,12 @@
 # Push:  docker push ghcr.io/dewey/birdhomie-base:latest
 #
 
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+FROM ghcr.io/astral-sh/uv:python3.14-trixie-slim
 
 # Install runtime dependencies for OpenCV and video processing
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends \
-        libglib2.0-0 \
+        libglib2.0-0t64 \
         ffmpeg \
         && rm -rf /var/lib/apt/lists/*
 

@@ -8,20 +8,21 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "numpy>=2.4.1",
-    "opencv-python-headless>=4.13.0.90",
-    "pillow>=12.1.0",
-    "open-clip-torch>=3.2.0",
-    "ultralytics>=8.3.248",
-    "flask>=3.0",
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
+    "open-clip-torch>=4.3.0",
+    # Direct dependencies so [tool.uv.sources] can pin them to the CPU index
+    "torch>=2.16.0",
+    "torchvision>=0.29.1",
+    "ultralytics>=8.4.247",
+    "flask>=3.1.3",
     "flask-babel>=4.0.0",
-    "flask-caching>=2.0.0",
-    "apscheduler>=3.10",
-    "requests>=2.31",
-    "uiprotect>=7.0.0",
-    "av>=13.0.0",
-    "prometheus_client>=0.21.0",
-    "gunicorn>=23.0.0",
+    "apscheduler>=3.11.3,<4",
+    "requests>=2.34.2",
+    "uiprotect>=25.9.2",
+    "prometheus_client>=0.27.0",
+    "gunicorn>=27.0.1",
 ]
 
 [project.scripts]
@@ -33,16 +34,16 @@ build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
-    "ruff>=0.14.11",
-    "pre-commit>=4.0.0",
-    "pytest>=9.0.2",
+    "ruff>=0.17.8",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
 ]
 
 [tool.uv]
 # Force opencv-python-headless instead of opencv-python (saves ~64MB)
 # ultralytics depends on opencv-python, but headless works fine in Docker
 override-dependencies = [
-    "opencv-python>=4.13.0.90 ; sys_platform == 'never'",
+    "opencv-python>=5.1.0.95 ; sys_platform == 'never'",
 ]
 
 # Use CPU-only PyTorch wheels (saves ~1.8GB vs CUDA version)
@@ -55,6 +56,16 @@ explicit = true
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
 
+
+[tool.ruff.lint]
+# Broad excepts keep the long-running scheduler and web workers alive
+# SIM118/SIM401: "key in row" on a sqlite3.Row searches values, not columns
+ignore = ["BLE001", "TRY002", "SIM118", "SIM401"]
+
+[tool.ruff.lint.per-file-ignores]
+# Gunicorn loads its config by this file name
+"src/birdhomie/gunicorn.conf.py" = ["N999"]
+"tests/*" = ["RUF012"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

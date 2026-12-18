@@ -4,19 +4,21 @@ import asyncio
 import hashlib
 import logging
 from datetime import datetime, timedelta
-from typing import Optional
+
 from uiprotect import ProtectApiClient
 from uiprotect.data import Event, EventType
+from uiprotect.data.convert import create_from_unifi_dict
+
+from . import database as db
 from .config import Config
 from .constants import INPUT_DIR
-from . import database as db
 
 logger = logging.getLogger(__name__)
 
 CURSOR_TYPE_UNIFI_EVENTS = "unifi_events"
 
 
-def get_sync_cursor() -> Optional[datetime]:
+def get_sync_cursor() -> datetime | None:
     """Get the last event time from sync cursor.
 
     Returns:
@@ -70,7 +72,7 @@ class UnifiProtectDownloader:
             config: Application configuration
         """
         self.config = config
-        self._client: Optional[ProtectApiClient] = None
+        self._client: ProtectApiClient | None = None
 
     async def _get_client(self) -> ProtectApiClient:
         """Get or create the API client."""
@@ -91,11 +93,8 @@ class UnifiProtectDownloader:
     async def close(self):
         """Close the API client connection."""
         if self._client:
-            try:
-                await self._client.async_disconnect()
-                logger.info("unifi_client_disconnected")
-            except AttributeError:
-                pass
+            await self._client.close_session()
+            logger.info("unifi_client_disconnected")
             self._client = None
 
     async def download_recent_events(self, initial_sync_days: int = 30) -> int:
@@ -146,7 +145,7 @@ class UnifiProtectDownloader:
         if not event_types:
             event_types = [EventType.MOTION]
 
-        events = await client.get_events(
+        events = await client.get_events_raw(
             start=start_time,
             end=end_time,
             types=event_types,
@@ -154,7 +153,9 @@ class UnifiProtectDownloader:
 
         # Filter by camera ID
         filtered_events = [
-            e for e in events if e.camera_id == self.config.ufp_camera_id
+            create_from_unifi_dict(e, api=client)
+            for e in events
+            if e.get("camera") == self.config.ufp_camera_id
         ]
 
         logger.info(
@@ -174,10 +175,9 @@ class UnifiProtectDownloader:
                 if newest_event_time is None or event.start > newest_event_time:
                     newest_event_time = event.start
             except Exception as e:
-                logger.error(
+                logger.exception(
                     "event_download_failed",
                     extra={"event_id": event.id, "error": str(e)},
-                    exc_info=True,
                 )
 
         # Update cursor with newest event time
@@ -236,7 +236,13 @@ class UnifiProtectDownloader:
         INPUT_DIR.mkdir(parents=True, exist_ok=True)
 
         try:
-            video_data = await event.get_video()
+            if event.end is None:
+                logger.info("event_ongoing", extra={"event_id": event.id})
+                return False
+
+            video_data = await client.get_camera_video(
+                event.camera_id, event.start, event.end
+            )
             if not video_data:
                 logger.warning("no_video_data", extra={"event_id": event.id})
                 return False
@@ -281,14 +287,13 @@ class UnifiProtectDownloader:
             return True
 
         except Exception as e:
-            logger.error(
+            logger.exception(
                 "video_download_failed",
                 extra={
                     "event_id": event.id,
                     "error": str(e),
                     "error_type": type(e).__name__,
                 },
-                exc_info=True,
             )
             return False
 
